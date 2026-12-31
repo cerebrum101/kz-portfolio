@@ -184,8 +184,11 @@ def main(argv=None):
         print(f"no new sessions since {before}")
         return 0
     if args.source == "aix" and not args.allow_intraday and not session_closed(fetch_rows("aix")):
-        print("the session is still trading; nothing written (use --allow-intraday to force)", file=sys.stderr)
-        return 1
+        # Not an error: the cron ran before the close, or the board has not
+        # published yet. Exit clean so a scheduled run is not marked failed,
+        # but say so loudly enough to be visible in the job log.
+        print("the session is still trading; nothing written (use --allow-intraday to force)")
+        return 0
     newest = max(r["date"] for r in added)
     print(f"{len(added)} rows, {before} -> {newest}")
     if args.dry_run:
