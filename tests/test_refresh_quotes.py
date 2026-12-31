@@ -66,3 +66,28 @@ class WriteTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AixAdapterTest(unittest.TestCase):
+    def record(self, stamp="2026-12-31T18:05:00+05:00", code="KAP"):
+        return {"secCode": code, "isin": "KZ1C00001619", "issuer": "Kazatomprom",
+                "instrument": "Ordinary shares", "currency": "KZT", "assetClass": "EQTY",
+                "open": 25885, "highPrice": 25890, "lowPrice": 25825, "lastTrade": 25825,
+                "averageWeightedPrice": 25866.76, "volume": 131, "value": 3388545, "timestamp": stamp}
+
+    def test_exchange_record_maps_onto_the_csv_columns(self):
+        rows = rq.map_aix([self.record()])
+        self.assertEqual(rows[0]["date"], "2026-12-31")
+        self.assertEqual(rows[0]["code"], "KAP")
+        self.assertEqual(rows[0]["close"], 25825)
+        self.assertEqual(rows[0]["vwap"], 25866.76)
+        self.assertEqual(rows[0]["high"], 25890)
+        normalised = rq.normalise(rows[0])
+        self.assertEqual(set(normalised), set(rq.COLUMNS))
+
+    def test_record_without_a_timestamp_is_dropped(self):
+        self.assertEqual(rq.map_aix([{"secCode": "KAP"}]), [])
+
+    def test_a_session_still_trading_is_not_written(self):
+        self.assertFalse(rq.session_closed(rq.map_aix([self.record("2026-12-31T12:25:00+05:00")])))
+        self.assertTrue(rq.session_closed(rq.map_aix([self.record("2026-12-31T18:05:00+05:00")])))
