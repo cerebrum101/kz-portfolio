@@ -1,0 +1,36 @@
+name: Refresh quotes
+
+on:
+  schedule:
+    - cron: "30 13 * * *"   # after the exchange closes in Astana (UTC+5)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Append new sessions
+        env:
+          AIX_QUOTES_URL: ${{ secrets.AIX_QUOTES_URL }}
+        run: |
+          if [ -z "$AIX_QUOTES_URL" ]; then
+            echo "AIX_QUOTES_URL is not set: no source is configured, so nothing is fetched."
+            exit 0
+          fi
+          python scripts/refresh_quotes.py --from "$AIX_QUOTES_URL"
+      - name: Commit the new data
+        run: |
+          git config user.name "kz-portfolio refresh"
+          git config user.email "refresh@users.noreply.github.com"
+          git add data/aix_daily.csv data/data.js
+          git diff --cached --quiet || git commit -m "data: append the latest session"
+          git push
