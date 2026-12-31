@@ -122,21 +122,42 @@ def normalise(row):
 
 
 def merge(existing, new_rows):
-    """New rows only: later sessions, and no duplicate (date, code)."""
+    """New rows only, for the lines the panel already carries, no duplicates.
+
+    The panel is the study's fixed universe of equity lines: every count on the
+    page is arithmetic over it, so a line the board lists but the panel does not
+    cover is left out rather than widening the study one session at a time. Use
+    `skipped_codes` to say which lines were left out.
+    """
     if not new_rows:
         raise ValueError("no rows fetched")
     rows = [normalise(r) for r in new_rows]
     cutoff = last_session(existing)
+    universe = {r["code"] for r in existing}
     seen = {(r["date"], r["code"]) for r in existing}
     added = []
     for r in rows:
         if r["date"] <= cutoff:
+            continue
+        if r["code"] not in universe:
             continue
         if (r["date"], r["code"]) in seen:
             continue
         seen.add((r["date"], r["code"]))
         added.append(r)
     return added
+
+
+def skipped_codes(existing, new_rows):
+    """Board lines the panel does not carry, newest session only."""
+    universe = {r["code"] for r in existing}
+    cutoff = last_session(existing)
+    out = set()
+    for r in new_rows:
+        row = normalise(r)
+        if row["date"] > cutoff and row["code"] not in universe:
+            out.add(row["code"])
+    return sorted(out)
 
 
 def write_csv(rows, path=CSV_PATH):
@@ -191,6 +212,13 @@ def main(argv=None):
         return 0
     newest = max(r["date"] for r in added)
     print(f"{len(added)} rows, {before} -> {newest}")
+    try:
+        outside = skipped_codes(existing, fetch_rows(args.source))
+    except Exception:
+        outside = []
+    if outside:
+        print(f"left out {len(outside)} board line(s) the panel does not carry: "
+              f"{', '.join(outside)}")
     if args.dry_run:
         return 0
     write_csv(existing + added)

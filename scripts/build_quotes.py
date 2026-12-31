@@ -119,6 +119,15 @@ def build(records, now=None, panel_session=None):
     }
 
 
+def render(payload):
+    """The file as committed: one space of indent, one line per field.
+
+    The panel was authored that way, so a refresh shows up in review as the
+    numbers that moved rather than as the whole file rewritten.
+    """
+    return json.dumps(payload, ensure_ascii=False, indent=1) + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -132,7 +141,7 @@ def main(argv=None):
     if not payload["rows"]:
         print("the board returned no equity rows; nothing written", file=sys.stderr)
         return 1
-    text = json.dumps(payload, ensure_ascii=False)
+    text = render(payload)
     traded = sum(1 for r in payload["rows"] if (r["volume"] or 0) > 0)
     print(f"{len(payload['rows'])} lines, {traded} traded, session {payload['session']['status']}, "
           f"last session {payload['session']['last_session']}, snapshot {payload['snapshot_at']}")
