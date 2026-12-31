@@ -1,0 +1,68 @@
+"""The refresh job must never damage the dataset it is extending."""
+import pathlib
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "scripts"))
+
+import refresh_quotes as rq
+
+
+def row(date, code="KEGC", close="1500.0"):
+    return {"date": date, "code": code, "isin": "KZ1C00000959", "issuer": "KEGOC",
+            "instrument": "Ordinary shares", "currency": "KZT", "asset_class": "EQTY",
+            "open": "1490.0", "high": "1510.0", "low": "1485.0", "close": close,
+            "vwap": "1500.0", "volume": "1000", "value": "1500000"}
+
+
+class MergeTest(unittest.TestCase):
+    def setUp(self):
+        self.existing = [rq.normalise(row("2026-12-08")), rq.normalise(row("2026-12-09"))]
+
+    def test_only_later_sessions_are_added(self):
+        added = rq.merge(self.existing, [row("2026-12-09"), row("2026-12-10")])
+        self.assertEqual([r["date"] for r in added], ["2026-12-10"])
+
+    def test_duplicate_date_and_code_is_not_added_twice(self):
+        added = rq.merge(self.existing, [row("2026-12-10"), row("2026-12-10")])
+        self.assertEqual(len(added), 1)
+
+    def test_two_lines_on_the_same_day_both_land(self):
+        added = rq.merge(self.existing, [row("2026-12-10", "KEGC"), row("2026-12-10", "HSBK")])
+        self.assertEqual(len(added), 2)
+
+    def test_malformed_date_is_rejected(self):
+        with self.assertRaises(ValueError):
+            rq.merge(self.existing, [row("10/12/2026")])
+
+    def test_row_without_a_code_is_rejected(self):
+        with self.assertRaises(ValueError):
+            rq.merge(self.existing, [row("2026-12-10", code="")])
+
+    def test_empty_fetch_is_rejected(self):
+        with self.assertRaises(ValueError):
+            rq.merge(self.existing, [])
+
+
+class WriteTest(unittest.TestCase):
+    def test_write_is_sorted_and_keeps_the_header(self):
+        rows = [rq.normalise(row("2026-12-10")), rq.normalise(row("2026-12-08"))]
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "quotes.csv"
+            rq.write_csv(rows, path)
+            text = path.read_text()
+        self.assertTrue(text.startswith("date,code,isin"))
+        self.assertLess(text.index("2026-12-08"), text.index("2026-12-10"))
+
+    def test_data_end_is_stamped_in_place(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "data.js"
+            path.write_text('window.KZ = {"meta": {"data_end": "2026-12-09", "periods": 18}, "ic": {}};')
+            old = rq.stamp_data_end("2026-12-10", path)
+            self.assertEqual(old, "2026-12-09")
+            self.assertIn('"data_end": "2026-12-10"', path.read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
