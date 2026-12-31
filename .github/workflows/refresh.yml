@@ -32,10 +32,14 @@ jobs:
         # Days, traded share, flat share and the security-day count are the
         # CSV's own arithmetic; they move with it rather than drift from it.
         run: python scripts/build_dataset_stats.py
+      - name: Rebuild the candle chart from the same panel
+        # The board draws data/candles.json; it is the CSV's own arithmetic, so
+        # it is rebuilt rather than left behind when the panel grows.
+        run: python scripts/build_candles.py
       - name: Commit the new data
         run: |
           git config user.name "kz-portfolio refresh"
           git config user.email "refresh@users.noreply.github.com"
-          git add data/aix_daily.csv data/data.js index.html
+          git add data/aix_daily.csv data/data.js data/candles.json index.html
           git diff --cached --quiet || git commit -m "data: append the latest session"
           git push
