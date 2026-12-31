@@ -142,7 +142,7 @@ def merge(existing, new_rows):
 def write_csv(rows, path=CSV_PATH):
     tmp = path.with_suffix(".csv.tmp")
     with open(tmp, "w", newline="", encoding="utf-8") as fh:
-        writer = csv.DictWriter(fh, fieldnames=COLUMNS)
+        writer = csv.DictWriter(fh, fieldnames=COLUMNS, lineterminator="\n")
         writer.writeheader()
         writer.writerows(sorted(rows, key=lambda r: (r["date"], r["code"])))
     tmp.replace(path)
