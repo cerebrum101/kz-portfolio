@@ -15,6 +15,7 @@ the lines that traded first. The session block says whether the exchange is open
 and when the last trade printed, which is how the page can say how fresh it is.
 """
 import argparse
+import csv
 import datetime as dt
 import json
 import pathlib
@@ -23,6 +24,7 @@ import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 QUOTES = ROOT / "data" / "quotes.json"
+PANEL = ROOT / "data" / "aix_daily.csv"
 AIX_URL = "https://market-backend.aixkz.com/api/table/mw-main-records?search=&instrument=EQTY"
 HEADERS = {
     "Accept": "application/json",
@@ -77,19 +79,41 @@ def session_status(now):
     return "open" if OPEN <= (now.hour, now.minute) < CLOSE else "closed"
 
 
-def build(records, now=None):
+def panel_last_session(path=PANEL):
+    """The last date the daily panel carries, or None when there is no panel."""
+    try:
+        with path.open(newline="", encoding="utf-8") as fh:
+            dates = [row["date"] for row in csv.DictReader(fh) if row.get("date")]
+    except OSError:
+        return None
+    return max(dates) if dates else None
+
+
+def build(records, now=None, panel_session=None):
+    """The board snapshot: the numbers, and the session they belong to.
+
+    A quiet holiday leaves the board serving the previous session, so the
+    snapshot dates itself from the newest trade it carries - the numbers and
+    the label come from one source - and falls back to the daily panel, then
+    the clock, only when the board shows no trade at all.
+    """
     now = now or dt.datetime.now(ALMATY)
     rows = [map_row(r) for r in records if (r.get("securityGroup") or r.get("assetClass")) == "EQTY"]
     rows.sort(key=lambda r: (-(r["turnover"] or 0), r["code"]))
     stamps = [r["last_trade_at"] for r in rows if r["last_trade_at"]]
+    newest = max(stamps) if stamps else None
+    if newest:
+        last_session = newest[:10]
+    else:
+        last_session = panel_session or now.date().isoformat()
     return {
         "snapshot_at": now.replace(microsecond=0).isoformat(),
         "source": SOURCE,
         "session": {
             "status": session_status(now),
             "hours": HOURS,
-            "last_trade_at": max(stamps) if stamps else None,
-            "last_session": now.date().isoformat(),
+            "last_trade_at": newest,
+            "last_session": last_session,
         },
         "rows": rows,
     }
@@ -104,14 +128,14 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     records = json.loads(pathlib.Path(args.source).read_text()) if args.source else fetch()
-    payload = build(records)
+    payload = build(records, panel_session=panel_last_session())
     if not payload["rows"]:
         print("the board returned no equity rows; nothing written", file=sys.stderr)
         return 1
     text = json.dumps(payload, ensure_ascii=False)
     traded = sum(1 for r in payload["rows"] if (r["volume"] or 0) > 0)
     print(f"{len(payload['rows'])} lines, {traded} traded, session {payload['session']['status']}, "
-          f"snapshot {payload['snapshot_at']}")
+          f"last session {payload['session']['last_session']}, snapshot {payload['snapshot_at']}")
     if args.dry_run:
         return 0
     args.out.write_text(text, encoding="utf-8")
