@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Does momentum exist on the Astana exchange?</title>
+<meta name="description" content="A pre-specified test of cross-sectional momentum in Kazakhstani equities, with a stale-price correction and an open daily dataset from the AIX feed.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23111111'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/katex/katex.min.css">
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Does momentum exist on the Astana exchange?</h1>
+  <p class="standfirst">Eight Kazakhstani equities, 15 Feb 2024 to 9 Dec 2026, one test written down before the answer, and a correction for stale prices that takes a quarter off the portfolio Sharpe I published earlier.</p>
+  <p>8 names, 18 independent monthly periods, 75 overlapping weekly observations, built 10 December 2026</p>
+</header>
+
+<section id="market">
+  <h2>The last session on the board</h2>
+  <p>The board, drawn. Every bar and every figure below is the exchange's own number for the session the snapshot was taken in, and the line under this one says when that was. The candle at the right edge is built from the quote snapshot, not from a settled close; the bars behind it are settled closes.</p>
+  <p class="stat" id="mkt-stats">Reading the snapshot.</p>
+  <div class="breadth" id="mkt-breadth" aria-hidden="true"></div>
+  <figure>
+    <div class="picks" id="mkt-picks"></div>
+    <div id="chart-candles" class="chart tall"></div>
+    <figcaption id="candle-note"></figcaption>
+  </figure>
+  <div>
+    <figure>
+      <div id="chart-heat" class="chart"></div>
+      <figcaption>Every line's move in the snapshot, sorted. Green up, red down, grey for a line that has not printed a trade.</figcaption>
+    </figure>
+    <figure>
+      <div id="chart-turnover" class="chart"></div>
+      <figcaption>Turnover in tenge, the ten busiest lines of the session.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="quotes">
+  <h2>Quote board</h2>
+  <p>The last trade the exchange reports for every listed equity line, with the time it printed. The snapshot is written into the page by a refresh job, not by your visit, and nothing here updates by itself. No refresh job is running yet, so the line below gives the time the snapshot was taken.</p>
+  <p class="qstate" id="qstate">Reading the last snapshot&hellip;</p>
+  <div class="qwrap">
+    <table class="tight quotes">
+      <thead>
+        <tr>
+          <th>Line</th>
+          <th class="n">Last</th>
+          <th class="n">Traded</th>
+          <th class="n">Change</th>
+          <th class="n">Volume</th>
+        </tr>
+      </thead>
+      <tbody id="qbody"></tbody>
+    </table>
+  </div>
+  <p class="qfoot" id="qfoot"></p>
+</section>
+
+<section id="answer">
+  <h2>The answer, first</h2>
+  <p>Six-month momentum is positive and it is not noise, but it is not a tradable edge either. A name whose momentum score is one standard deviation above the others returned 0.009 more than the rest over the next month, with a Newey-West t-statistic (Bartlett-weighted, one lag) of 2.27 (equations 1 and 2). The rank correlation between score and next-month return averages 0.101 (t 2.35).</p>
+  <p>Three things stop it there. The effect is entirely in the first half of the sample: 56.1% a year, then -0.2%. After costs the long-short portfolio earns 22.0% a year at a Sharpe of 0.29 (t 1.24), by equation 3. And four tests were run in total, so the honest significance bar is a t of 2.50 by equation 4, which 2.27 does not clear.</p>
+
+  <dl class="ledger">
+    <div><dt>Pooled slope, per 1 SD</dt><dd>0.009</dd></div>
+    <div><dt>Newey-West t (Bartlett, 1 lag)</dt><dd>2.27</dd></div>
+    <div><dt>Mean rank IC</dt><dd>0.101</dd></div>
+    <div><dt>Long-short gross, per year</dt><dd>28.0%</dd></div>
+    <div><dt>Hit rate, 18 periods</dt><dd>67%</dd></div>
+    <div><dt>Net at 25 bp, Sharpe</dt><dd>0.29</dd></div>
+  </dl>
+
+  <figure>
+    <div id="chart-ic" class="chart"></div>
+    <figcaption>Rank correlation between the six-month momentum score and the return over the following month, week by week. Positive bars mean the score pointed the right way. The average is 0.101.</figcaption>
+  </figure>
+
+  <figure>
+    <div id="chart-ls" class="chart"></div>
+    <figcaption>Growth of one tenge in the long-short portfolio: the two highest-momentum names bought, the two lowest sold, rebalanced every month. The pale line is before costs, the dark line after 25 basis points one way on both legs.</figcaption>
+  </figure>
+</section>
+
+<section id="costs">
+  <h2>What costs do to it</h2>
+  <p>The exchange feed carries no bid-offer data, so costs here are an assumption rather than a measurement. Each row charges a round trip on both legs at every monthly rebalance and nothing else: no market impact, no borrow for the short leg, no tax.</p>
+  <div class="tablewrap">
+<table>
+    <thead><tr><th>Cost assumption</th><th class="n">Return per year</th><th class="n">Sharpe</th><th class="n">t-stat</th></tr></thead>
+    <tbody>
+<tr><td>12.5 bp one way</td><td class='n'>25.0%</td><td class='n'>0.42</td><td class='n'>1.41</td></tr>
+<tr><td>25 bp one way</td><td class='n'>22.0%</td><td class='n'>0.29</td><td class='n'>1.24</td></tr>
+<tr><td>50 bp one way</td><td class='n'>16.0%</td><td class='n'>0.01</td><td class='n'>0.90</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">At 50 basis points a side the Sharpe is 0.01. An effect that dies when you double a plausible cost estimate is a description of the past, not a strategy.</p>
+</section>
+
+<section id="other-signals">
+  <h2>The two signals that failed</h2>
+  <p>The same machinery was run on twelve-month momentum and on one-month reversal, with no adjustment to make them look better.</p>
+  <div class="tablewrap">
+<table>
+    <thead><tr><th>Signal</th><th class="n">Pooled t</th><th class="n">Mean IC</th><th>Verdict</th></tr></thead>
+    <tbody>
+      <tr><td>Twelve-month momentum, skipping a month</td><td class="n">0.65</td><td class="n">0.028</td><td>Indistinguishable from zero</td></tr>
+      <tr><td>One-month reversal</td><td class="n">0.22</td><td class="n">0.038</td><td>No effect, wrong sign for a reversal bet</td></tr>
+      <tr><td>Time-series momentum, each name against its own past</td><td class="n">1.83</td><td class="n">&ndash;</td><td>17.3% a year, Sharpe 0.05, not significant</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The last row is the honest near-miss. Trading each name long or short on the sign of its own six-month return earned 17.3% a year with a t of 1.83, which is a direction worth watching and nothing more.</p>
+</section>
+
+<section id="data">
+  <h2>The dataset</h2>
+  <p>13,232 security-days across 20 equity lines listed on the Astana International Exchange, 1 Nov 2023 to 9 Dec 2026. Open, high, low, close, VWAP, volume and value in the traded currency, straight from the exchange's own public feed, with the raw responses kept so any row can be traced back. A security-day is one listed line on one trading date with a published close: rows where the exchange reports a zero or missing close are dropped, so this count equals the rows in the CSV below and the sum of the Days column in the table.</p>
+  <p><a href="data/aix_daily.csv">Download the full CSV</a>, <a href="#method">how it is built</a></p>
+  <div class="tablewrap">
+<table class="tight">
+    <thead><tr><th>Code</th><th>Issuer</th><th>CCY</th><th class="n">Days</th><th class="n">Traded</th><th class="n">Flat days</th></tr></thead>
+    <tbody>
+<tr><td>CCBN</td><td>Bank CenterCredit</td><td>KZT</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>7.7%</td></tr>
+<tr><td>CORE</td><td>Solidcore Resources</td><td>USD</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>11.7%</td></tr>
+<tr><td>FAR</td><td>Ferro-Alloy Resources</td><td>USD</td><td class='n'>767</td><td class='n'>27%</td><td class='n'>84.1%</td></tr>
+<tr><td>FIXP.Y</td><td>Fix Price Group</td><td>USD</td><td class='n'>767</td><td class='n'>79%</td><td class='n'>44.5%</td></tr>
+<tr><td>HSBK.Y</td><td>Halyk Bank (GDR)</td><td>USD</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>7.8%</td></tr>
+<tr><td>HSBK</td><td>Halyk Bank</td><td>KZT</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>4.0%</td></tr>
+<tr><td>KAP.Y</td><td>Kazatomprom (GDR)</td><td>USD</td><td class='n'>767</td><td class='n'>97%</td><td class='n'>8.2%</td></tr>
+<tr><td>KAP</td><td>Kazatomprom</td><td>KZT</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>3.0%</td></tr>
+<tr><td>KMG</td><td>KazMunayGas</td><td>KZT</td><td class='n'>767</td><td class='n'>100%</td><td class='n'>7.2%</td></tr>
+<tr><td>KSPI</td><td>Kaspi.kz</td><td>USD</td><td class='n'>767</td><td class='n'>99%</td><td class='n'>4.7%</td></tr>
+<tr><td>KEGC</td><td>KEGOC</td><td>KZT</td><td class='n'>760</td><td class='n'>100%</td><td class='n'>16.2%</td></tr>
+<tr><td>AIRA.U</td><td>Air Astana (USD)</td><td>USD</td><td class='n'>698</td><td class='n'>100%</td><td class='n'>21.3%</td></tr>
+<tr><td>AIRA.Y</td><td>Air Astana (GDR)</td><td>USD</td><td class='n'>698</td><td class='n'>100%</td><td class='n'>8.0%</td></tr>
+<tr><td>AIRA</td><td>Air Astana</td><td>KZT</td><td class='n'>694</td><td class='n'>100%</td><td class='n'>10.4%</td></tr>
+<tr><td>FRHC</td><td>Freedom Holding</td><td>USD</td><td class='n'>586</td><td class='n'>21%</td><td class='n'>80.0%</td></tr>
+<tr><td>CORE.K</td><td>Solidcore Resources (KZT)</td><td>KZT</td><td class='n'>579</td><td class='n'>81%</td><td class='n'>20.9%</td></tr>
+<tr><td>NNDQ</td><td>NanduQ</td><td>USD</td><td class='n'>549</td><td class='n'>6%</td><td class='n'>95.1%</td></tr>
+<tr><td>TCIB</td><td>Teniz Capital</td><td>KZT</td><td class='n'>353</td><td class='n'>39%</td><td class='n'>79.9%</td></tr>
+<tr><td>EUA</td><td>Eurasia Mining</td><td>USD</td><td class='n'>326</td><td class='n'>60%</td><td class='n'>69.6%</td></tr>
+<tr><td>JXIR</td><td>Jiaxin International</td><td>CNY</td><td class='n'>319</td><td class='n'>73%</td><td class='n'>31.0%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">"Traded" is the share of days with any volume. "Flat days" is the share of days where the close did not move at all. Both are the thin-market reality: KEGOC prints the same close on one day in six, Solidcore on one in five. Four lines (SOG, ALMS, ALMSP, KSPI.S) publish zero prices or zero volume every day and are left out. This is not a clean academic dataset and the page says so rather than smoothing it.</p>
+</section>
+
+<section id="stale">
+  <h2>Stale prices, before and after</h2>
+  <p>A close that has not moved since yesterday is not today's price. If a third of the days are flat, measured volatility is too low, correlations are too low, and any optimiser reads the portfolio as safer and more diversified than it is. The fix is standard: estimate the long-run covariance with a Newey-West Bartlett kernel instead of the plain sample covariance, so the autocorrelation that stale prices create is counted.</p>
+  <figure>
+    <div id="chart-vol" class="chart tall"></div>
+    <figcaption>Annualised volatility per name, plain sample covariance against the long-run covariance. Kazatomprom and Kaspi fall once the stale days are accounted for; KazMunayGas rises, because its flat days were followed by moves in the same direction.</figcaption>
+  </figure>
+  <div class="tablewrap">
+<table class="tight">
+    <thead><tr><th>Name</th><th class="n">Naive</th><th class="n">Corrected</th><th class="n">Change</th></tr></thead>
+    <tbody>
+<tr><td>KEGOC</td><td class='n'>10.3%</td><td class='n'>9.6%</td><td class='n'>-0.7%</td></tr>
+<tr><td>KazMunayGas</td><td class='n'>19.2%</td><td class='n'>21.8%</td><td class='n'>+2.6%</td></tr>
+<tr><td>Kazatomprom</td><td class='n'>38.0%</td><td class='n'>30.5%</td><td class='n'>-7.5%</td></tr>
+<tr><td>Halyk Bank</td><td class='n'>24.1%</td><td class='n'>23.2%</td><td class='n'>-0.9%</td></tr>
+<tr><td>CenterCredit</td><td class='n'>34.9%</td><td class='n'>32.2%</td><td class='n'>-2.7%</td></tr>
+<tr><td>Air Astana</td><td class='n'>21.8%</td><td class='n'>22.2%</td><td class='n'>+0.4%</td></tr>
+<tr><td>Kaspi.kz</td><td class='n'>39.4%</td><td class='n'>31.8%</td><td class='n'>-7.6%</td></tr>
+<tr><td>Freedom Holding</td><td class='n'>48.6%</td><td class='n'>44.1%</td><td class='n'>-4.5%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Average pairwise correlation rises from 0.029 to 0.064. The names looked almost independent only because their prices were slow.</p>
+  <div class="tablewrap">
+<table class="tight">
+    <thead><tr><th>Name</th><th class="n">Flat days</th><th class="n">Share</th><th class="n">Longest run</th><th>Dates</th></tr></thead>
+    <tbody>
+<tr><td>KEGOC</td><td class='n'>98</td><td class='n'>14.7%</td><td class='n'>7</td><td>17 Apr 2024 to 25 Apr 2024</td></tr>
+<tr><td>Air Astana</td><td class='n'>67</td><td class='n'>10.0%</td><td class='n'>5</td><td>30 May 2025 to 5 Jun 2025</td></tr>
+<tr><td>CenterCredit</td><td class='n'>47</td><td class='n'>7.0%</td><td class='n'>5</td><td>16 Jul 2024 to 22 Jul 2024</td></tr>
+<tr><td>KazMunayGas</td><td class='n'>45</td><td class='n'>6.7%</td><td class='n'>4</td><td>19 Sep 2024 to 24 Sep 2024</td></tr>
+<tr><td>Kazatomprom</td><td class='n'>21</td><td class='n'>3.1%</td><td class='n'>3</td><td>18 Dec 2024 to 20 Dec 2024</td></tr>
+<tr><td>Halyk Bank</td><td class='n'>18</td><td class='n'>2.7%</td><td class='n'>4</td><td>20 Sep 2024 to 25 Sep 2024</td></tr>
+<tr><td>Kaspi.kz</td><td class='n'>6</td><td class='n'>0.9%</td><td class='n'>2</td><td>16 Apr 2025 to 17 Apr 2025</td></tr>
+<tr><td>Freedom Holding</td><td class='n'>0</td><td class='n'>0.0%</td><td class='n'>1</td><td>never repeats</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Flat days are days whose close is identical to the previous one, out of 668 trading days in the panel. They are not returns, and they stay in the series rather than being deleted, because deleting them would invent trading days that did not happen.</p>
+  <figure>
+    <div id="chart-corr" class="chart"></div>
+    <figcaption>Every pair of names: correlation from the sample covariance across, from the long-run covariance up. Points above the diagonal line became more correlated once stale days were counted, and most of them did.</figcaption>
+  </figure>
+  <p>What it costs the portfolio: in sample the max-Sharpe Sharpe barely moves, 2.08 to 1.99. Out of sample it falls 26%, from 1.19 to 0.88 over 399 days of walk-forward. The earlier version of this study quoted the higher number.</p>
+  <figure>
+    <div id="chart-wf" class="chart short"></div>
+    <figcaption>Out-of-sample Sharpe of the long-only max-Sharpe portfolio, once with the sample covariance and once with the long-run covariance. Same procedure, same days, one assumption changed.</figcaption>
+  </figure>
+</section>
+
+
+<section id="limits">
+  <h2>Known limits</h2>
+  <p>Four things the numbers above depend on. They are here because a page that hides them reads as marketing.</p>
+  <ol>
+    <li>The out-of-sample window is short. The walk-forward runs 14 Mar 2025 to 9 Dec 2026: 19 rebalances over 399 trading days, because every fit needs a trailing 252 days and the panel starts in February 2024. On that window an annualised Sharpe carries a standard error of about 0.94 for the corrected arm and 1.04 for the naive one, so 0.88 is not distinguishable from zero, from 1.0, or from 1.19. An earlier build of this page also kept a 17-day stub at the end of the window; dropping it moved the corrected Sharpe from 0.84 to 0.88 and the naive one from 1.12 to 1.19.</li>
+    <li>A flat close is not a return. KEGOC 14.7%, Air Astana 10.0%, CenterCredit 7.0%, KazMunayGas 6.7%, Kazatomprom 3.1%, Halyk Bank 2.7%, Kaspi.kz 0.9% and Freedom Holding 0.0% of trading days repeat the previous close. KEGOC's longest run is 7 days, 17 Apr 2024 to 25 Apr 2024. The long-run covariance is the correction for that; the days themselves stay in the series.</li>
+    <li>Two lines carry a forward-filled exchange rate. 81 of the 669 panel dates had no USDKZT quote and use the previous one. Kaspi.kz and Freedom Holding are tenge prices built from a USD price times that rate, so their tenge return on those dates is off by the size of the FX move: median 0.29%, maximum 2.56%, and 11 dates above 1%. The six tenge lines are unaffected. Dropping those dates instead would cut the panel by 12% and the monthly periods from 18 to 14, so they stay in and the bound is stated.</li>
+    <li>The optimiser's weights are stable to about seven digits. Two weights sit exactly on the zero bound, and a 1e-12 relative change in the covariance moves them by 1e-8. The tables report three decimals, which is honest; anything past that is noise.</li>
+  </ol>
+</section>
+
+<section id="method">
+  <h2>Method</h2>
+  <ol>
+    <li>Universe: eight Kazakhstani equities priced in tenge, the seven KASE-listed issuers with a free daily history plus Freedom Holding. Window 15 Feb 2024 to 9 Dec 2026, 669 trading days. Dataset rows are in the traded currency, the study converts to tenge at the same-day USDKZT rate.</li>
+    <li>Signals are computed only from data available at each rebalance date. Momentum is the 126-day return skipping the last five days; the alternative signals are a 252-day return skipping 21 days and the 21-day return.</li>
+    <li>Significance: pooled panel regression of the next 21-day return on the cross-sectional z-score of the signal, with Bartlett-weighted Newey-West standard errors at lag one, plus the per-period rank IC and its t-statistic over 75 overlapping weekly observations.</li>
+    <li>Strategy: the two highest-momentum names bought and the two lowest sold, equal weight inside each leg, rebalanced every 21 trading days, 18 independent periods, costs charged on both legs. Two of eight is the top and bottom quarter of this universe, which is concentrated by construction.</li>
+    <li>Stale prices: long-run covariance with a Bartlett kernel at five lags, compared with the sample covariance, both annualised by 252.</li>
+    <li>Portfolio test: long-only max-Sharpe with SLSQP, 252-day trailing estimation, 21-day holding, risk-free rate 15.75% (National Bank of Kazakhstan, 4 December 2026).</li>
+  </ol>
+
+  <p>The four equations below are the ones this code runs. Each is written the way the script writes it, with the same choices: one Newey-West lag for the slope, five for the covariance, a Bonferroni bar across the four tests. Nothing here is notation the code does not compute.</p>
+
+  <div class="eqset">
+    <div class="eqitem" id="eq1">
+      <p class="eqlabel">The momentum signal and the cross-sectional regression</p>
+      <div class="eq" data-display="1" data-tex='\begin{aligned}
+M_{i,t} &= \prod_{d=6}^{131}\left(1+R_{i,t-d}\right)-1\\
+z_{i,t} &= \frac{M_{i,t}-\overline{M}_{t}}{s_{t}}\\
+r_{i,t+21} &= \alpha+\beta\,z_{i,t}+\varepsilon_{i,t}
+\end{aligned}\tag{1}'></div>
+      <p class="eqnote">M is the 126-day return that skips the last five days: the product runs over the daily returns from t&#8722;131 to t&#8722;6, so the five most recent days never enter the score. The bar over M is the cross-sectional mean across the eight names on date t and s is the cross-sectional standard deviation. The regression is pooled over those eight names and 75 overlapping weekly dates, and the page reports the slope beta, the return over the next 21 trading days per one standard deviation of the score.</p>
+    </div>
+
+    <div class="eqitem" id="eq2">
+      <p class="eqlabel">Newey-West standard errors</p>
+      <div class="eq" data-display="1" data-tex='\begin{aligned}
+V &= \left(X^{\top}X\right)^{-1} S \left(X^{\top}X\right)^{-1}\\
+S &= \Gamma_{0}+\sum_{k=1}^{L} w_{k}\left(\Gamma_{k}+\Gamma_{k}^{\top}\right)\\
+\Gamma_{k} &= \sum_{t}\left(x_{t}e_{t}\right)\left(x_{t-k}e_{t-k}\right)^{\top}\\
+w_{k} &= 1-\frac{k}{L+1},\qquad L=1 \;\Rightarrow\; w_{1}=0.5\\
+t &= \frac{\hat{\beta}}{\sqrt{V_{\beta\beta}}}
+\end{aligned}\tag{2}'></div>
+      <p class="eqnote">One lag, Bartlett-weighted, which halves the single autocovariance term rather than counting it whole. The page reports that t, 2.27 on the pooled slope. Undamped, the same lag would put the t about 0.03 higher, and that is the figure the earlier version of this page carried.</p>
+    </div>
+
+    <div class="eqitem" id="eq3">
+      <p class="eqlabel">The Sharpe ratio, and the covariance behind it</p>
+      <div class="eq" data-display="1" data-tex='\begin{aligned}
+\mathrm{SR} &= \frac{\mu-r_{f}}{\sigma}\\
+\mu &= \frac{252}{21}\,\overline{\mathrm{net}}\\
+\sigma &= \sqrt{\frac{252}{21}}\;\mathrm{sd}\left(\mathrm{net}\right)\\
+\Sigma &= \Gamma_{0}+\sum_{k=1}^{5}\left(1-\frac{k}{6}\right)\left(\Gamma_{k}+\Gamma_{k}^{\top}\right)
+\end{aligned}\tag{3}'></div>
+      <p class="eqnote">net is the long-short return after the cost assumption is charged on both legs, annualised from 21-day periods at 252 trading days, and r with a subscript f is 15.75%, the National Bank of Kazakhstan rate on 4 December 2026. The second line is the long-run covariance: five lags, Bartlett-weighted, built from daily returns and annualised by 252, used in place of the sample covariance when the optimiser chooses weights. That substitution is the stale-price correction, and it is what moves the out-of-sample Sharpe.</p>
+    </div>
+
+    <div class="eqitem" id="eq4">
+      <p class="eqlabel">The significance bar for the tests run</p>
+      <div class="eq" data-display="1" data-tex='\begin{aligned}
+|t| &> z_{1-\alpha/2m}\\
+\alpha &= 0.05,\quad m=4 \;\Rightarrow\; |t| > 2.50
+\end{aligned}\tag{4}'></div>
+      <p class="eqnote">m counts every test run on this data: the three cross-sectional signals plus time-series momentum. Four tests at a two-sided 5% level put the bar at the 99.375th percentile of the normal distribution, 2.50. The pooled slope at 2.27 sits under it.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Data: AIX market-data feed, market-backend.aixkz.com, free and public. Cross-checked against KASE official settlement prices. Risk-free rate: National Bank of Kazakhstan.</p>
+  <p>Refreshed by a scheduled job that refetches the exchange feed and rebuilds this page. Dataset released under CC BY 4.0. Research note, not investment advice.</p>
+</footer>
+
+</main>
+<script src="assets/katex/katex.min.js"></script>
+<script src="assets/math.js"></script>
+<script src="assets/echarts.min.js"></script>
+<script src="data/data.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/quotes.js"></script>
+<script src="assets/market.js"></script>
+</body>
+</html>
