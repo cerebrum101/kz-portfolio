@@ -55,6 +55,13 @@ class WriteTest(unittest.TestCase):
         self.assertTrue(text.startswith("date,code,isin"))
         self.assertLess(text.index("2026-12-08"), text.index("2026-12-10"))
 
+    def test_the_file_keeps_unix_line_endings(self):
+        # a CRLF rewrite would make every scheduled commit a whole-file diff
+        with tempfile.TemporaryDirectory() as d:
+            path = pathlib.Path(d) / "quotes.csv"
+            rq.write_csv([rq.normalise(row("2026-12-10"))], path)
+            self.assertNotIn("\r", path.read_bytes().decode())
+
     def test_data_end_is_stamped_in_place(self):
         with tempfile.TemporaryDirectory() as d:
             path = pathlib.Path(d) / "data.js"
