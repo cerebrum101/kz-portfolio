@@ -31,6 +31,17 @@ DATA_JS = ROOT / "data" / "data.js"
 COLUMNS = ["date", "code", "isin", "issuer", "instrument", "currency", "asset_class",
            "open", "high", "low", "close", "vwap", "volume", "value"]
 
+# The exchange's market board reads this endpoint; it returns one record per
+# listed line for the session in progress or just finished.
+AIX_URL = "https://market-backend.aixkz.com/api/table/mw-main-records?search=&instrument=EQTY"
+SESSION_CLOSE = (17, 30)  # Asia/Almaty; before this the session is still running
+AIX_HEADERS = {
+    "Accept": "application/json",
+    "User-Agent": "Mozilla/5.0 (compatible; kz-portfolio refresh)",
+    "Origin": "https://market.aixkz.com",
+    "Referer": "https://market.aixkz.com/",
+}
+
 
 def read_csv(path=CSV_PATH):
     with open(path, newline="", encoding="utf-8") as fh:
@@ -42,6 +53,10 @@ def last_session(rows):
 
 
 def fetch_rows(source):
+    if source == "aix":
+        request = urllib.request.Request(AIX_URL, headers=AIX_HEADERS)
+        with urllib.request.urlopen(request, timeout=30) as resp:
+            return map_aix(json.loads(resp.read().decode("utf-8")))
     """Rows from a JSON file/URL, or from a CSV file/URL."""
     if source.startswith("http://") or source.startswith("https://"):
         with urllib.request.urlopen(source, timeout=30) as resp:
@@ -52,6 +67,46 @@ def fetch_rows(source):
     if body.startswith("["):
         return json.loads(body)
     return list(csv.DictReader(body.splitlines()))
+
+
+def map_aix(records):
+    """Exchange records -> rows in this file's columns."""
+    rows = []
+    for rec in records:
+        stamp = rec.get("timestamp") or ""
+        if len(stamp) < 10:
+            continue
+        rows.append({
+            "date": stamp[:10],
+            "code": rec.get("secCode") or rec.get("shortName") or "",
+            "isin": rec.get("isin") or "",
+            "issuer": rec.get("issuer") or "",
+            "instrument": rec.get("instrument") or "",
+            "currency": rec.get("currency") or "",
+            "asset_class": rec.get("assetClass") or rec.get("securityGroup") or "",
+            "open": rec.get("open"),
+            "high": rec.get("highPrice"),
+            "low": rec.get("lowPrice"),
+            "close": rec.get("lastTrade"),
+            "vwap": rec.get("averageWeightedPrice"),
+            "volume": rec.get("volume"),
+            "value": rec.get("value"),
+            "_stamp": stamp,
+        })
+    return rows
+
+
+def session_closed(rows):
+    """False when the records are stamped inside trading hours."""
+    for r in rows:
+        stamp = r.get("_stamp") or ""
+        try:
+            hour, minute = int(stamp[11:13]), int(stamp[14:16])
+        except ValueError:
+            return True
+        if (hour, minute) < SESSION_CLOSE:
+            return False
+    return True
 
 
 def normalise(row):
@@ -112,7 +167,9 @@ def stamp_data_end(data_end, path=DATA_JS):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--from", dest="source", required=True,
-                    help="JSON or CSV file, or an http(s) URL serving either")
+                    help="'aix' for the exchange's own market board, or a JSON or CSV file, or an http(s) URL serving either")
+    ap.add_argument("--allow-intraday", action="store_true",
+                    help="write the session even though it is still trading")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -126,6 +183,9 @@ def main(argv=None):
     if not added:
         print(f"no new sessions since {before}")
         return 0
+    if args.source == "aix" and not args.allow_intraday and not session_closed(fetch_rows("aix")):
+        print("the session is still trading; nothing written (use --allow-intraday to force)", file=sys.stderr)
+        return 1
     newest = max(r["date"] for r in added)
     print(f"{len(added)} rows, {before} -> {newest}")
     if args.dry_run:
