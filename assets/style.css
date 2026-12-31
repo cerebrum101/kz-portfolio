@@ -1,0 +1,318 @@
+/* One typeface, one weight, four sizes. Every colour and every type style is
+   named here, and every value the page uses is written down: nothing is left to
+   the browser. The face is shipped with the page, so no machine substitutes
+   its own. */
+
+@font-face {
+  font-family: "Heros";
+  src: url("fonts/texgyreheros-regular.woff2") format("woff2"),
+       url("fonts/texgyreheros-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  /* the palette: nine values, nothing else is used anywhere on the page */
+  --paper: #ffffff;
+  --ink: #111111;
+  --body: #2b2b2b;
+  --quiet: #6b6b6b;
+  --mid: #b9bdc4;
+  --rule: #e3e3e3;
+  --hair: #f0f0f0;
+  --up: #14532d;
+  --down: #9f1239;
+  --flat: #d5d5d5;
+  --ochre: #b08d1e;
+
+  /* the four type levels: size, line, colour, spacing, each named */
+  --t1-size: 2rem;    --t1-line: 1.14; --t1-ink: var(--ink);  --t1-space: 0 0 1.1rem;
+  --t2-size: 1.25rem; --t2-line: 1.3;  --t2-ink: var(--ink);  --t2-space: 0 0 0.9rem;
+  --t3-size: 1.15rem; --t3-line: 1.45; --t3-ink: var(--ink);  --t3-space: 0 0 1.4rem;
+  --t4-size: 17px;    --t4-line: 1.55; --t4-ink: var(--body); --t4-space: 0 0 1.05rem;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) var(--paper);
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--paper); }
+::-webkit-scrollbar-thumb { background: var(--rule); }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--t4-ink);
+  font-family: "Heros";
+  font-size: var(--t4-size);
+  line-height: var(--t4-line);
+  font-weight: 400;
+  -webkit-tap-highlight-color: transparent;
+  caret-color: var(--ink);
+}
+
+/* selection is ink on paper inverted, not the browser's blue */
+::selection { background: var(--ink); color: var(--paper); }
+
+/* One weight and one style for every piece of text on the page. Nothing is
+   heavier or lighter than anything else; selected states use underline and
+   colour only. */
+*, *::before, *::after { font-weight: 400 !important; font-style: normal !important; }
+
+main {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 5rem 1.25rem 7rem;
+}
+
+/* ---- the four levels, applied by name ---- */
+
+h1 {
+  margin: var(--t1-space);
+  font-size: var(--t1-size);
+  line-height: var(--t1-line);
+  color: var(--t1-ink);
+  text-wrap: balance;
+}
+
+h2 {
+  margin: var(--t2-space);
+  font-size: var(--t2-size);
+  line-height: var(--t2-line);
+  color: var(--t2-ink);
+  text-wrap: balance;
+}
+
+.standfirst {
+  margin: var(--t3-space);
+  font-size: var(--t3-size);
+  line-height: var(--t3-line);
+  color: var(--t3-ink);
+  text-wrap: pretty;
+}
+
+p, li, td, th, figcaption, .note, .qstate, .qfoot, .stat, label, select, button, input, textarea, a {
+  font-size: var(--t4-size);
+  line-height: var(--t4-line);
+}
+
+p { margin: var(--t4-space); text-wrap: pretty; }
+
+section {
+  margin-top: 3.6rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid var(--rule);
+}
+
+/* ---- lists: numbered and dashed markers drawn here, not by the browser ---- */
+
+ol, ul {
+  margin: 0 0 1.05rem;
+  padding-left: 1.7rem;
+  list-style: none;
+  counter-reset: item;
+}
+
+li { margin: 0 0 0.7rem; position: relative; }
+
+ol > li { counter-increment: item; }
+ol > li::before {
+  content: counter(item) ".";
+  position: absolute;
+  left: -1.7rem;
+  width: 1.25rem;
+  text-align: right;
+  color: var(--quiet);
+}
+ul > li::before {
+  content: "\2013";
+  position: absolute;
+  left: -1.15rem;
+  color: var(--quiet);
+}
+
+/* ---- links and controls: drawn, not inherited ---- */
+
+a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: var(--quiet);
+  text-underline-offset: 3px;
+}
+a:visited { color: var(--ink); text-decoration-color: var(--quiet); }
+a:hover { text-decoration-color: var(--ink); }
+a:active { color: var(--down); text-decoration-color: var(--down); }
+
+a:focus-visible, button:focus-visible, select:focus-visible,
+input:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 1px solid var(--ink);
+  outline-offset: 3px;
+}
+
+button, select, input, textarea {
+  font-family: "Heros";
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  padding: 0.35rem 0.7rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+button { cursor: pointer; }
+
+
+/* ---- figures: same measure as the text, nothing floating ---- */
+
+figure { margin: 1.8rem 0 1.8rem; }
+
+.chart { width: 100%; height: 320px; }
+.chart.tall { height: 420px; }
+.chart.short { height: 260px; }
+
+figcaption, .note {
+  color: var(--body);
+  margin: 0.7rem 0 0;
+  max-width: 34rem;
+  text-wrap: pretty;
+}
+
+/* ---- tables: plain rules, numbers aligned, no boxes ---- */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4rem 0 1.2rem;
+}
+
+th, td {
+  text-align: left;
+  padding: 0.42rem 0.9rem 0.42rem 0;
+  border-bottom: 1px solid var(--hair);
+  vertical-align: baseline;
+}
+
+th { border-bottom: 1px solid var(--rule); color: var(--body); }
+
+.n, th.n, td.n {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+th:last-child, td:last-child { padding-right: 0; }
+
+table.tight td, table.tight th { padding-top: 0.32rem; padding-bottom: 0.32rem; }
+
+/* A wide data table scrolls inside its own box; it must never widen the page.
+   On a phone the page keeps the device width and only the table moves. */
+.tablewrap {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) var(--paper);
+}
+.tablewrap::-webkit-scrollbar { height: 6px; }
+.tablewrap::-webkit-scrollbar-thumb { background: var(--rule); }
+.tablewrap > table { margin-top: 1.2rem; }
+@media (max-width: 46rem) {
+  .tablewrap > table.tight { width: max-content; min-width: 100%; }
+}
+
+/* ---- market panel ---- */
+
+.stat { margin: 0 0 0.5rem; }
+
+.breadth {
+  display: flex;
+  width: 100%;
+  height: 6px;
+  margin: 0.2rem 0 1.6rem;
+  overflow: hidden;
+}
+.breadth .b-up { background: var(--up); }
+.breadth .b-flat { background: var(--flat); }
+.breadth .b-down { background: var(--down); }
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin: 0 0 1rem;
+}
+.picks a { color: var(--quiet); text-decoration: none; }
+.picks a:hover { color: var(--ink); }
+.picks a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--ink); }
+
+/* ---- quote board: it is a table, it scrolls if it must ---- */
+
+.qwrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) var(--paper);
+}
+.qwrap::-webkit-scrollbar { height: 6px; }
+.qwrap::-webkit-scrollbar-track { background: var(--paper); }
+.qwrap::-webkit-scrollbar-thumb { background: var(--rule); }
+
+@media (min-width: 62rem) {
+  /* the quote board is a data table, so it gets the width its columns need */
+  #quotes .qwrap {
+    width: 46rem;
+    margin-left: 50%;
+    transform: translateX(-50%);
+  }
+}
+table.quotes { min-width: 0; }
+table.quotes td, table.quotes th { white-space: nowrap; }
+table.quotes td:first-child, table.quotes th:first-child { white-space: nowrap; }
+
+.up { color: var(--up); }
+.down { color: var(--down); }
+
+@media (max-width: 30rem) {
+  main { padding-top: 3.5rem; }
+  h1 { font-size: 1.75rem; }
+  .chart { height: 260px; }
+  .chart.tall { height: 340px; }
+}
+
+/* ---- the answer ledger: label left, number right, no boxes ---- */
+
+.ledger { margin: 1.6rem 0 1.8rem; padding: 0; }
+.ledger > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1.5rem;
+  padding: 0.42rem 0;
+  border-bottom: 1px solid var(--hair);
+}
+.ledger dt, .ledger dd { margin: 0; }
+.ledger dd { font-variant-numeric: tabular-nums; color: var(--ink); }
+
+/* ---- equations: real math typesetting, the page's one exception ---- */
+
+.eqset { margin: 0 0 1.05rem; }
+.eqitem { margin: 0 0 1.8rem; }
+.eqitem:last-child { margin-bottom: 0; }
+.eqlabel { margin: 0 0 0.35rem; color: var(--ink); }
+.eqnote { color: var(--quiet); }
+
+/* The math keeps its own face: Computer Modern through KaTeX's fonts, italic
+   variables, upright digits and operators. Everything else on the page stays
+   Helvetica at one weight, so this is the single place the rule steps aside. */
+.katex, .katex * { font-weight: initial !important; font-style: initial !important; }
+.eq .katex-display {
+  margin: 0;
+  padding: 0.35rem 0 0.45rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.eq .katex { font-size: 1.08em; }
