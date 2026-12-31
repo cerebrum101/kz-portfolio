@@ -22,10 +22,20 @@ jobs:
         # The exchange's market board is the source; the script refuses a
         # session that is still trading, so a bad cron time writes nothing.
         run: python scripts/refresh_quotes.py --from aix
+      - name: Fill any session the board missed
+        # The board only serves the session in progress or just closed, so a
+        # day the cron missed cannot be recovered from it. The exchange's own
+        # settled history can, and a session missing any of the panel's lines
+        # aborts before anything is written.
+        run: python scripts/fetch_history.py
+      - name: Rebuild the dataset table and its summary
+        # Days, traded share, flat share and the security-day count are the
+        # CSV's own arithmetic; they move with it rather than drift from it.
+        run: python scripts/build_dataset_stats.py
       - name: Commit the new data
         run: |
           git config user.name "kz-portfolio refresh"
           git config user.email "refresh@users.noreply.github.com"
-          git add data/aix_daily.csv data/data.js
+          git add data/aix_daily.csv data/data.js index.html
           git diff --cached --quiet || git commit -m "data: append the latest session"
           git push
