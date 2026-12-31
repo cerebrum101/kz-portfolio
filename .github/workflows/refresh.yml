@@ -18,15 +18,10 @@ jobs:
           python-version: "3.12"
       - name: Unit tests
         run: python -m unittest discover -s tests -v
-      - name: Append new sessions
-        env:
-          AIX_QUOTES_URL: ${{ secrets.AIX_QUOTES_URL }}
-        run: |
-          if [ -z "$AIX_QUOTES_URL" ]; then
-            echo "AIX_QUOTES_URL is not set: no source is configured, so nothing is fetched."
-            exit 0
-          fi
-          python scripts/refresh_quotes.py --from "$AIX_QUOTES_URL"
+      - name: Append the session that just closed
+        # The exchange's market board is the source; the script refuses a
+        # session that is still trading, so a bad cron time writes nothing.
+        run: python scripts/refresh_quotes.py --from aix
       - name: Commit the new data
         run: |
           git config user.name "kz-portfolio refresh"
