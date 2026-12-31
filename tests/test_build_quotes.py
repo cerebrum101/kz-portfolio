@@ -54,6 +54,27 @@ class BuildTest(unittest.TestCase):
         self.assertEqual(payload["snapshot_at"], "2026-12-31T18:00:12+05:00")
 
 
+class LastSessionTest(unittest.TestCase):
+    def test_the_numbers_and_the_label_come_from_the_same_session(self):
+        # A holiday leaves the board serving the previous session, so the
+        # snapshot must date itself from its newest trade, not from the clock.
+        payload = bq.build([RECORD], dt.datetime(2027, 1, 1, 18, 0, tzinfo=bq.ALMATY))
+        self.assertEqual(payload["session"]["last_session"], "2026-12-31")
+        self.assertEqual(payload["session"]["last_trade_at"], RECORD["timestamp"])
+
+    def test_without_a_trade_it_falls_back_to_the_panel_then_the_clock(self):
+        quiet = dict(RECORD, timestamp=None)
+        payload = bq.build([quiet], dt.datetime(2027, 1, 4, 18, 0, tzinfo=bq.ALMATY),
+                           panel_session="2026-12-31")
+        self.assertEqual(payload["session"]["last_session"], "2026-12-31")
+        self.assertIsNone(payload["session"]["last_trade_at"])
+        payload = bq.build([quiet], dt.datetime(2027, 1, 4, 18, 0, tzinfo=bq.ALMATY))
+        self.assertEqual(payload["session"]["last_session"], "2027-01-04")
+
+    def test_the_committed_panel_is_read(self):
+        self.assertRegex(bq.panel_last_session(), r"^\d{4}-\d{2}-\d{2}$")
+
+
 class SessionStatusTest(unittest.TestCase):
     def at(self, *args):
         return dt.datetime(*args, tzinfo=bq.ALMATY)
