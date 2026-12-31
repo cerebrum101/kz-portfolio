@@ -20,6 +20,11 @@ class MergeTest(unittest.TestCase):
     def setUp(self):
         self.existing = [rq.normalise(row("2026-12-08")), rq.normalise(row("2026-12-09"))]
 
+    def test_a_line_the_panel_does_not_carry_is_left_out(self):
+        added = rq.merge(self.existing, [row("2026-12-10"), row("2026-12-10", "SOG")])
+        self.assertEqual([r["code"] for r in added], ["KEGC"])
+        self.assertEqual(rq.skipped_codes(self.existing, [row("2026-12-10", "SOG")]), ["SOG"])
+
     def test_only_later_sessions_are_added(self):
         added = rq.merge(self.existing, [row("2026-12-09"), row("2026-12-10")])
         self.assertEqual([r["date"] for r in added], ["2026-12-10"])
@@ -29,7 +34,8 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(len(added), 1)
 
     def test_two_lines_on_the_same_day_both_land(self):
-        added = rq.merge(self.existing, [row("2026-12-10", "KEGC"), row("2026-12-10", "HSBK")])
+        existing = self.existing + [rq.normalise(row("2026-12-09", "HSBK"))]
+        added = rq.merge(existing, [row("2026-12-10", "KEGC"), row("2026-12-10", "HSBK")])
         self.assertEqual(len(added), 2)
 
     def test_malformed_date_is_rejected(self):

@@ -1,5 +1,6 @@
 """The board snapshot must be the exchange's numbers, in the page's shape."""
 import datetime as dt
+import json
 import pathlib
 import sys
 import unittest
@@ -52,6 +53,14 @@ class BuildTest(unittest.TestCase):
     def test_the_snapshot_says_when_it_was_taken(self):
         payload = bq.build([RECORD], dt.datetime(2026, 12, 31, 18, 0, 12, 500, tzinfo=bq.ALMATY))
         self.assertEqual(payload["snapshot_at"], "2026-12-31T18:00:12+05:00")
+
+
+class RenderTest(unittest.TestCase):
+    def test_the_file_keeps_the_shape_it_was_authored_in(self):
+        text = bq.render(bq.build([RECORD], dt.datetime(2026, 12, 31, 18, 0, tzinfo=bq.ALMATY)))
+        self.assertTrue(text.startswith('{\n "snapshot_at": '))
+        self.assertTrue(text.endswith("}\n"))
+        self.assertEqual(json.loads(text)["rows"][0]["code"], "KAP")
 
 
 class LastSessionTest(unittest.TestCase):
