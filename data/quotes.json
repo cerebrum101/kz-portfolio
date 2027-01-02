@@ -1,10 +1,10 @@
 {
- "snapshot_at": "2027-01-02T01:58:10+05:00",
+ "snapshot_at": "2027-01-03T00:01:13+05:00",
  "source": "AIX market data (market-backend.aixkz.com): last trade, previous close, top of book",
  "session": {
   "status": "closed",
   "hours": "11:00 pre-open, 11:30 continuous, 16:45 pre-close, 17:00 closing auction, 17:05 close, Astana time, Monday to Friday",
-  "last_trade_at": "2027-01-02T01:56:30.175064+05:00",
+  "last_trade_at": "2027-01-02T23:59:20.754931+05:00",
   "last_session": "2027-01-02"
  },
  "rows": [
@@ -28,7 +28,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "AIRA.U",
@@ -50,7 +50,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "AIRA.Y",
@@ -72,7 +72,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "ALMS",
@@ -94,7 +94,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "ALMSP",
@@ -116,7 +116,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "CCBN",
@@ -138,7 +138,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "CORE",
@@ -160,7 +160,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "CORE.K",
@@ -182,7 +182,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "EUA",
@@ -204,7 +204,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "FAR",
@@ -226,7 +226,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "FIXP.Y",
@@ -248,7 +248,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "FRHC",
@@ -270,7 +270,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "HSBK",
@@ -292,7 +292,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "HSBK.Y",
@@ -314,7 +314,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "JXIR",
@@ -336,7 +336,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KAP",
@@ -358,7 +358,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KAP.Y",
@@ -380,7 +380,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KEGC",
@@ -402,7 +402,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KMG",
@@ -424,7 +424,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KSPI",
@@ -446,7 +446,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "KSPI.S",
@@ -468,7 +468,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "NNDQ",
@@ -490,7 +490,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "SOG",
@@ -512,7 +512,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   },
   {
    "code": "TCIB",
@@ -534,7 +534,7 @@
    "high": null,
    "low": null,
    "vwap": null,
-   "last_trade_at": "2027-01-02T01:56:30.175064+05:00"
+   "last_trade_at": "2027-01-02T23:59:20.754931+05:00"
   }
  ]
 }
